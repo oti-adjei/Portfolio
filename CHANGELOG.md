@@ -7,6 +7,10 @@ Entries are ordered newest first.
 
 ## 2026-12-23
 
+### projects — app icons and Rayl
+
+Hear Am, PriPri, Filla, Gullivers and Portfolio CMS now show their real icons instead of initials. Each is a 512px PNG made from the project's own brand files: cropped to the mark, Filla padded, Rayl's SVG favicon rendered to PNG. Rayl (a local MCP server for Apple Mail) is added as a shipped tool, with a landing-page screenshot as its cover. Script: `Hono/scripts/migrations/2026-12-23_icons_and_rayl.sql`, applied to production.
+
 ### works/alt — bento tiles peek like the phone cards; landing-page covers
 
 Every Selected tile with an image now uses the phone card's treatment: tint, icon and name, and the screenshot rising from the bottom edge. Before, most tiles showed the image full-bleed. A landscape-only layout was tried and dropped; the varied shapes from the design canvas (big, tall column, tall, square, narrow, wide strip) are back, and screenshots in tiles three columns wide or less are cropped from the centre. The first project gets the big tile, so Selected is now ordered Mote, Gally, Filla, Senvon Studio, Nagye Boutique, Zook.
