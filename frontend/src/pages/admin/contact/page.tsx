@@ -33,7 +33,7 @@ export default function AdminContact() {
     { id: 'map' as Section, label: 'Map Settings', icon: 'ri-map-pin-line' }
   ];
 
-  const updateHero = (field: string, value: any) => {
+  const updateHero = (field: string, value: unknown) => {
     const updated = {
       ...content,
       contactPage: {
@@ -48,7 +48,7 @@ export default function AdminContact() {
     setHasChanges(true);
   };
 
-  const updateForm = (field: string, value: any) => {
+  const updateForm = (field: string, value: unknown) => {
     const updated = {
       ...content,
       contactPage: {
@@ -63,7 +63,7 @@ export default function AdminContact() {
     setHasChanges(true);
   };
 
-  const updateContactInfo = (field: string, value: any) => {
+  const updateContactInfo = (field: string, value: unknown) => {
     const updated = {
       ...content,
       contactPage: {
@@ -78,7 +78,7 @@ export default function AdminContact() {
     setHasChanges(true);
   };
 
-  const updateMap = (field: string, value: any) => {
+  const updateMap = (field: string, value: unknown) => {
     const updated = {
       ...content,
       contactPage: {

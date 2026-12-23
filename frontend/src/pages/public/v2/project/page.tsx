@@ -9,7 +9,7 @@ import Shell from '../Shell';
 export default function ExperimentProject() {
   const { id } = useParams<{ id: string }>();
   const { content } = useContent();
-  const projects = content.projects ?? [];
+  const projects = useMemo(() => content.projects ?? [], [content.projects]);
 
   const project = useMemo(
     () => projects.find((p) => String(p.id) === id),

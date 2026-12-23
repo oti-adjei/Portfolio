@@ -61,9 +61,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     navigate('/admin/login');
   };
 
-  useEffect(() => {
+  // Close the mobile menu on navigation. Adjusted during render rather than in
+  // an effect, so the closed state lands in the same render as the new route.
+  const [menuPathname, setMenuPathname] = useState(location.pathname);
+  if (menuPathname !== location.pathname) {
+    setMenuPathname(location.pathname);
     setIsMobileMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     if (!isMobileMenuOpen) {

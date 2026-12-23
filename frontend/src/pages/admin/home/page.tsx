@@ -37,7 +37,7 @@ export default function AdminHome() {
     { id: 'cta' as Section, label: 'Contact CTA', icon: 'ri-mail-send-line' }
   ];
 
-  const updateHero = (field: string, value: any) => {
+  const updateHero = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -52,7 +52,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateAbout = (field: string, value: any) => {
+  const updateAbout = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -67,7 +67,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateSkills = (field: string, value: any) => {
+  const updateSkills = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -82,7 +82,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateFeaturedWorks = (field: string, value: any) => {
+  const updateFeaturedWorks = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -97,7 +97,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateServices = (field: string, value: any) => {
+  const updateServices = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -112,7 +112,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateStats = (field: string, value: any) => {
+  const updateStats = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {
@@ -127,7 +127,7 @@ export default function AdminHome() {
     setHasChanges(true);
   };
 
-  const updateContactCTA = (field: string, value: any) => {
+  const updateContactCTA = (field: string, value: unknown) => {
     const updated = {
       ...content,
       homePage: {

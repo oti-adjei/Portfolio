@@ -36,7 +36,7 @@ export default function AdminAbout() {
     { id: 'cta' as Section, label: 'Connect CTA', icon: 'ri-mail-send-line' }
   ];
 
-  const updateHero = (field: string, value: any) => {
+  const updateHero = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {
@@ -51,7 +51,7 @@ export default function AdminAbout() {
     setHasChanges(true);
   };
 
-  const updateBio = (field: string, value: any) => {
+  const updateBio = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {
@@ -66,7 +66,7 @@ export default function AdminAbout() {
     setHasChanges(true);
   };
 
-  const updateExpertise = (field: string, value: any) => {
+  const updateExpertise = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {
@@ -81,7 +81,7 @@ export default function AdminAbout() {
     setHasChanges(true);
   };
 
-  const updateJourney = (field: string, value: any) => {
+  const updateJourney = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {
@@ -96,7 +96,7 @@ export default function AdminAbout() {
     setHasChanges(true);
   };
 
-  const updatePhilosophy = (field: string, value: any) => {
+  const updatePhilosophy = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {
@@ -111,7 +111,7 @@ export default function AdminAbout() {
     setHasChanges(true);
   };
 
-  const updateConnectCTA = (field: string, value: any) => {
+  const updateConnectCTA = (field: string, value: unknown) => {
     const updated = {
       ...content,
       aboutPage: {

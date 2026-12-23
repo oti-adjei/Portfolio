@@ -24,7 +24,7 @@ function formatDate(dateStr: string): string {
 export default function StreamCalendar() {
   const { content } = useContent();
   const { streamsPage, streamEvents } = content;
-  const events = streamEvents ?? [];
+  const events = useMemo(() => streamEvents ?? [], [streamEvents]);
 
   const [selectedPlatform, setSelectedPlatform] = useState<Platform>('All');
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
