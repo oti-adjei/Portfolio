@@ -1,5 +1,7 @@
 import { lazy } from "react";
-import { Navigate, useParams, type RouteObject } from "react-router-dom";
+import V1Gate from "./V1Gate";
+import { Navigate, type RouteObject } from "react-router-dom";
+import RedirectExperimentProject from "./RedirectExperimentProject";
 
 // V1 (archived at /v1/*)
 const HomeV1 = lazy(() => import("../../pages/public/v1/home/page"));
@@ -18,6 +20,9 @@ const HomeV2 = lazy(() => import("../../pages/public/v2/home"));
 const AboutV2 = lazy(() => import("../../pages/public/v2/about/page"));
 const WorksV2 = lazy(() => import("../../pages/public/v2/works/page"));
 const ProjectV2 = lazy(() => import("../../pages/public/v2/project/page"));
+// Design D, built alongside the current pages until it replaces them.
+const WorksAlt = lazy(() => import("../../pages/public/v2/alt/WorksAltPage"));
+const ProjectAlt = lazy(() => import("../../pages/public/v2/alt/ProjectSheetAltPage"));
 const LibraryV2 = lazy(() => import("../../pages/public/v2/library/page"));
 const PressV2 = lazy(() => import("../../pages/public/v2/press/page"));
 const BlogPostV2 = lazy(() => import("../../pages/public/v2/blog/post/page"));
@@ -26,17 +31,14 @@ const DesignSystemV2 = lazy(() => import("../../pages/public/v2/design-system/pa
 
 const NotFound = lazy(() => import("../../pages/public/NotFound"));
 
-function RedirectExperimentProject() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/project/${id ?? ""}`} replace />;
-}
-
 const publicRoutes: RouteObject[] = [
   // V2 (canonical) at root
   { path: "/", element: <HomeV2 /> },
   { path: "/about", element: <AboutV2 /> },
   { path: "/works", element: <WorksV2 /> },
   { path: "/project/:id", element: <ProjectV2 /> },
+  { path: "/works/alt", element: <WorksAlt /> },
+  { path: "/project/:id/alt", element: <ProjectAlt /> },
   { path: "/library", element: <LibraryV2 /> },
   { path: "/press", element: <PressV2 /> },
   { path: "/blog/:slug", element: <BlogPostV2 /> },
@@ -44,16 +46,16 @@ const publicRoutes: RouteObject[] = [
   { path: "/design-system", element: <DesignSystemV2 /> },
 
   // V1 (archive) at /v1/*
-  { path: "/v1", element: <HomeV1 /> },
-  { path: "/v1/about", element: <AboutV1 /> },
-  { path: "/v1/works", element: <WorksV1 /> },
-  { path: "/v1/project/:id", element: <ProjectV1 /> },
-  { path: "/v1/contact", element: <ContactV1 /> },
-  { path: "/v1/streams", element: <StreamsV1 /> },
-  { path: "/v1/blog", element: <BlogListV1 /> },
-  { path: "/v1/blog/:slug", element: <BlogPostV1 /> },
-  { path: "/v1/notes", element: <NotesListV1 /> },
-  { path: "/v1/notes/:slug", element: <NoteV1 /> },
+  { path: "/v1", element: <V1Gate><HomeV1 /></V1Gate> },
+  { path: "/v1/about", element: <V1Gate><AboutV1 /></V1Gate> },
+  { path: "/v1/works", element: <V1Gate><WorksV1 /></V1Gate> },
+  { path: "/v1/project/:id", element: <V1Gate><ProjectV1 /></V1Gate> },
+  { path: "/v1/contact", element: <V1Gate><ContactV1 /></V1Gate> },
+  { path: "/v1/streams", element: <V1Gate><StreamsV1 /></V1Gate> },
+  { path: "/v1/blog", element: <V1Gate><BlogListV1 /></V1Gate> },
+  { path: "/v1/blog/:slug", element: <V1Gate><BlogPostV1 /></V1Gate> },
+  { path: "/v1/notes", element: <V1Gate><NotesListV1 /></V1Gate> },
+  { path: "/v1/notes/:slug", element: <V1Gate><NoteV1 /></V1Gate> },
 
   // /experiment/* redirects — URLs were just renamed; preserve backlinks
   { path: "/experiment", element: <Navigate to="/" replace /> },
