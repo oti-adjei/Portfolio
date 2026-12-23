@@ -390,3 +390,47 @@ export async function uploadImage(
 
   return (await response.json()) as UploadResult;
 }
+
+// ── Import from URL ────────────────────────────────
+
+export interface ImportPreview {
+  url: string;
+  title: string;
+  description: string;
+  siteName: string;
+  thumbnailUrl: string;
+  iconUrl: string;
+  screenshotUrl: string;
+  warnings: string[];
+}
+
+/** Whether the Worker has a screenshot token configured. */
+export async function fetchImportStatus(token: string): Promise<{ screenshots: boolean }> {
+  return fetchJson<{ screenshots: boolean }>("/api/admin/import/status", {
+    headers: authHeaders(token),
+  });
+}
+
+/** Read a live site's title, description, share image and icon; images come back already in R2. */
+export async function importProjectFromUrl(
+  token: string,
+  url: string,
+  screenshot = true
+): Promise<ImportPreview> {
+  return fetchJson<ImportPreview>(
+    "/api/admin/import/preview",
+    jsonRequest(token, "POST", { url, screenshot })
+  );
+}
+
+export async function captureSiteScreenshot(
+  token: string,
+  url: string,
+  device: "desktop" | "mobile"
+): Promise<string> {
+  const result = await fetchJson<{ url: string }>(
+    "/api/admin/import/screenshot",
+    jsonRequest(token, "POST", { url, device })
+  );
+  return result.url;
+}

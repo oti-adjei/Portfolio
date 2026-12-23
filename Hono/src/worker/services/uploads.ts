@@ -43,13 +43,39 @@ function defaultRandom(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 8);
 }
 
+const EXTENSION: Record<AllowedMime, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
+/**
+ * Browser uploads are always WebP (the admin resizes before sending), hence the default.
+ * Server-side imports store the original bytes, so they pass the sniffed type.
+ */
 export function buildObjectKey(
   folder: string,
   filename: string,
   now: Date = new Date(),
-  random: () => string = defaultRandom
+  random: () => string = defaultRandom,
+  mime: AllowedMime = "image/webp"
 ): string {
   const year = now.getUTCFullYear();
   const month = String(now.getUTCMonth() + 1).padStart(2, "0");
-  return `${folder}/${year}-${month}/${slugifyFilename(filename)}-${random()}.webp`;
+  return `${folder}/${year}-${month}/${slugifyFilename(filename)}-${random()}.${EXTENSION[mime]}`;
+}
+
+/** Store already-validated image bytes in R2 and return the public URL. */
+export async function putImage(
+  env: Env,
+  bytes: Uint8Array,
+  mime: AllowedMime,
+  folder: AllowedFolder,
+  filename: string
+): Promise<string> {
+  const key = buildObjectKey(folder, filename, new Date(), defaultRandom, mime);
+  await env.IMAGE_BUCKET.put(key, bytes, {
+    httpMetadata: { contentType: mime, cacheControl: "public, max-age=31536000, immutable" },
+  });
+  return `${env.R2_PUBLIC_BASE.replace(/\/+$/, "")}/${key}`;
 }

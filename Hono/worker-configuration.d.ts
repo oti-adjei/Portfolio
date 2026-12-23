@@ -10,6 +10,8 @@ declare namespace Cloudflare {
 		DB: D1Database;
 		R2_PUBLIC_BASE: "https://img.hearvie.dev";
 		API_PUBLIC_BASE: "https://api.portfolio.hearvie.dev";
+		CF_ACCOUNT_ID: "1e603316f6eb73eb448d61c42b889b8a";
+		BROWSER_RUN_TOKEN?: string;
 		ADMIN_EMAIL: string;
 		ADMIN_PASSWORD: string;
 		JWT_SECRET: string;

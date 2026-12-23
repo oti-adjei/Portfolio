@@ -1,4 +1,4 @@
-import type { BlogPost, ContactSubmission, NewsletterSubscriber, Note, Project, StreamEvent } from "../../types/siteContent";
+import type { BlogPost, ContactSubmission, GalleryImage, NewsletterSubscriber, Note, Project, ProjectStatus, StreamEvent } from "../../types/siteContent";
 
 export type ProjectDto = {
   id: string;
@@ -19,10 +19,23 @@ export type ProjectDto = {
     solution: string;
     results: string[];
   };
-  gallery: { images: Array<{ url: string; alt?: string; caption?: string }> };
+  gallery: { images: Array<{ url: string; alt?: string; caption?: string; type?: string }> };
+  featured?: boolean;
+  status?: string;
+  icon_url?: string;
+  accent_color?: string;
   sort_order?: number;
   published?: boolean;
 };
+
+const STATUSES: readonly ProjectStatus[] = ["building", "shipped", "experiment"];
+const IMAGE_TYPES: readonly NonNullable<GalleryImage["type"]>[] = ["web", "mobile", "product"];
+
+function toImageType(value: unknown): GalleryImage["type"] {
+  return IMAGE_TYPES.includes(value as NonNullable<GalleryImage["type"]>)
+    ? (value as GalleryImage["type"])
+    : undefined;
+}
 
 export type BlogPostDto = {
   id: string;
@@ -86,11 +99,17 @@ export function toProject(dto: ProjectDto): Project {
       // written with the wrong shape used to throw here on `.map` — which rejected the
       // whole refresh() and silently left the admin rendering bundled mock data instead of
       // the database. One malformed row must not be able to blank every list.
+      // `type` used to be dropped here, so a save from the admin silently erased it.
       images: (Array.isArray(dto.gallery?.images) ? dto.gallery.images : []).map((image) => ({
         url: image.url,
         caption: image.caption ?? "",
+        type: toImageType(image.type),
       })),
     },
+    featured: dto.featured === true,
+    status: STATUSES.includes(dto.status as ProjectStatus) ? (dto.status as ProjectStatus) : "shipped",
+    iconUrl: dto.icon_url ?? "",
+    accentColor: dto.accent_color ?? "",
     // Default true: the public API only ever returns published rows, and treating a
     // missing flag as draft would make every project disappear from the public site.
     published: dto.published ?? true,
@@ -121,9 +140,14 @@ export function fromProject(project: Project): ProjectDto {
       images: project.gallery.images.map((image) => ({
         url: image.url,
         caption: image.caption,
+        ...(image.type ? { type: image.type } : {}),
       })),
     },
     published: project.published,
+    featured: project.featured ?? false,
+    status: project.status ?? "shipped",
+    icon_url: project.iconUrl ?? "",
+    accent_color: project.accentColor ?? "",
   };
 }
 
