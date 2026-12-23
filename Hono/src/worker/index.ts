@@ -21,6 +21,7 @@ import adminContent from "./routes/admin/content.js";
 import adminNewsletter from "./routes/admin/newsletter.js";
 import adminContactSubmissions from "./routes/admin/contact-submissions.js";
 import adminUpload from "./routes/admin/upload.js";
+import adminImport from "./routes/admin/import.js";
 import adminCampaigns from "./routes/admin/campaigns.js";
 import adminPush from "./routes/admin/push.js";
 
@@ -56,6 +57,7 @@ app.route("/api/admin/content", adminContent);
 app.route("/api/admin/newsletter", adminNewsletter);
 app.route("/api/admin/contact-submissions", adminContactSubmissions);
 app.route("/api/admin/upload", adminUpload);
+app.route("/api/admin/import", adminImport);
 app.route("/api/admin/campaigns", adminCampaigns);
 app.route("/api/admin/push", adminPush);
 

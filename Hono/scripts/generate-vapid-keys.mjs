@@ -34,9 +34,9 @@ Local development — add to Hono/.dev.vars:
 
 Production — run these (each will prompt for the value):
 
-  npx wrangler secret put VAPID_PUBLIC_KEY
-  npx wrangler secret put VAPID_PRIVATE_KEY
-  npx wrangler secret put VAPID_SUBJECT
+  pnpm exec wrangler secret put VAPID_PUBLIC_KEY
+  pnpm exec wrangler secret put VAPID_PRIVATE_KEY
+  pnpm exec wrangler secret put VAPID_SUBJECT
 
 Keep VAPID_PRIVATE_KEY out of git. Rotating it invalidates every existing
 subscription, so every device has to re-enable notifications afterwards.

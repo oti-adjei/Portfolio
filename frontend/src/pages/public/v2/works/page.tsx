@@ -6,7 +6,7 @@ import Shell from '../Shell';
 
 export default function ExperimentWorks() {
   const { content } = useContent();
-  const projects = content.projects ?? [];
+  const projects = useMemo(() => content.projects ?? [], [content.projects]);
   const [filter, setFilter] = useState<string>('all');
 
   const categories = useMemo(() => {

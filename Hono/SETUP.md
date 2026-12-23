@@ -7,7 +7,7 @@ This document walks through every step taken to set up the Cloudflare Worker bac
 ## Prerequisites
 
 - Node.js installed
-- Wrangler authenticated (`npx wrangler login`)
+- Wrangler authenticated (`pnpm exec wrangler login`)
 - A Cloudflare account with Workers & D1 enabled
 
 ---
@@ -18,7 +18,7 @@ D1 is Cloudflare's serverless SQLite database. You create it once and Cloudflare
 
 ```bash
 # From inside Hono/my-hono-app/
-npx wrangler d1 create portfolio-db
+pnpm exec wrangler d1 create portfolio-db
 ```
 
 This outputs a snippet like:
@@ -84,7 +84,7 @@ Secrets set via `wrangler secret put` don't appear in `wrangler.json` at all, so
 After updating `wrangler.json`, run this to generate `worker-configuration.d.ts`. This is what gives `c.env.DB`, `c.env.ADMIN_EMAIL`, etc. their TypeScript types inside the worker.
 
 ```bash
-npm run cf-typegen
+pnpm run cf-typegen
 ```
 
 This regenerates `worker-configuration.d.ts` at the project root. You need to rerun this every time you change `wrangler.json`.
@@ -95,19 +95,19 @@ This regenerates `worker-configuration.d.ts` at the project root. You need to re
 
 The schema file (`src/worker/db/schema.sql`) defines all five tables: `projects`, `blog_posts`, `notes`, `stream_events`, and `site_content`.
 
-### Local (for `npm run dev`)
+### Local (for `pnpm run dev`)
 
 ```bash
-npx wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql
 ```
 
 ### Remote (the actual Cloudflare database)
 
 ```bash
-npx wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql --remote
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql --remote
 ```
 
-You need both. Without `--remote`, changes only apply to the local `.wrangler/` SQLite file used during dev. Without the local one, `npm run dev` starts with empty tables.
+You need both. Without `--remote`, changes only apply to the local `.wrangler/` SQLite file used during dev. Without the local one, `pnpm run dev` starts with empty tables.
 
 ---
 
@@ -118,13 +118,13 @@ The seed file (`src/worker/db/seed.sql`) inserts all the mock content from the f
 ### Local
 
 ```bash
-npx wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql
 ```
 
 ### Remote
 
 ```bash
-npx wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql --remote
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql --remote
 ```
 
 The seed file uses `INSERT OR REPLACE INTO` so it's safe to run multiple times — it won't create duplicates.
@@ -138,11 +138,11 @@ Secrets are sensitive values (passwords, tokens) that should never live in `wran
 ### Via CLI
 
 ```bash
-echo "your-admin-email" | npx wrangler secret put ADMIN_EMAIL
-echo "your-admin-password" | npx wrangler secret put ADMIN_PASSWORD
+echo "your-admin-email" | pnpm exec wrangler secret put ADMIN_EMAIL
+echo "your-admin-password" | pnpm exec wrangler secret put ADMIN_PASSWORD
 
 # Generate a strong random JWT secret
-openssl rand -hex 32 | npx wrangler secret put JWT_SECRET
+openssl rand -hex 32 | pnpm exec wrangler secret put JWT_SECRET
 ```
 
 ### Via Cloudflare Dashboard (alternative)
@@ -159,8 +159,8 @@ Secrets set via the dashboard or CLI override the empty placeholder values in `v
 Two more secrets are needed before the newsletter admin can send real campaigns:
 
 ```bash
-echo "https://hearvie.dev" | npx wrangler secret put SITE_URL
-echo "your postal address" | npx wrangler secret put NEWSLETTER_POSTAL_ADDRESS
+echo "https://hearvie.dev" | pnpm exec wrangler secret put SITE_URL
+echo "your postal address" | pnpm exec wrangler secret put NEWSLETTER_POSTAL_ADDRESS
 ```
 
 - `SITE_URL` — used to build absolute links (including the unsubscribe URL) in sent emails. Defaults to `https://hearvie.dev` if unset.
@@ -171,15 +171,15 @@ echo "your postal address" | npx wrangler secret put NEWSLETTER_POSTAL_ADDRESS
 Push notifications for the admin PWA need a VAPID keypair. Generate one:
 
 ```bash
-npm run generate:vapid
+pnpm run generate:vapid
 ```
 
 It prints the keypair and writes nothing to disk, so the private key can't land in git by accident. Add all three to `.dev.vars` for local work, and set them as secrets for production:
 
 ```bash
-npx wrangler secret put VAPID_PUBLIC_KEY
-npx wrangler secret put VAPID_PRIVATE_KEY
-npx wrangler secret put VAPID_SUBJECT     # mailto:you@example.com
+pnpm exec wrangler secret put VAPID_PUBLIC_KEY
+pnpm exec wrangler secret put VAPID_PRIVATE_KEY
+pnpm exec wrangler secret put VAPID_SUBJECT     # mailto:you@example.com
 ```
 
 - All three ship unset. With any of them missing, push is simply inert: `GET /api/admin/push/key` reports `configured: false`, the dashboard card explains what to set, and the event triggers no-op. Nothing errors.
@@ -189,8 +189,29 @@ npx wrangler secret put VAPID_SUBJECT     # mailto:you@example.com
 Apply the push migration alongside the others:
 
 ```bash
-npx wrangler d1 execute portfolio-db --local  --file=src/worker/db/migrations/2026-08-27_push_subscriptions.sql
-npx wrangler d1 execute portfolio-db --remote --file=src/worker/db/migrations/2026-08-27_push_subscriptions.sql
+pnpm exec wrangler d1 execute portfolio-db --local  --file=src/worker/db/migrations/2026-08-27_push_subscriptions.sql
+pnpm exec wrangler d1 execute portfolio-db --remote --file=src/worker/db/migrations/2026-08-27_push_subscriptions.sql
+```
+
+### Screenshots (Cloudflare Browser Run)
+
+"Import from URL" and "Capture from the live site" in the project editor take screenshots through Cloudflare's Browser Run REST API. Without a token they still import titles, descriptions, share images and icons; only screenshots are off.
+
+1. Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token.
+2. Permission: **Account → Browser Run → Edit**, for this account only. Nothing else.
+3. Set it as a secret (never in `wrangler.json`, never committed):
+
+```bash
+pnpm exec wrangler secret put BROWSER_RUN_TOKEN
+```
+
+For local work add `BROWSER_RUN_TOKEN=…` to `.dev.vars`. `CF_ACCOUNT_ID` is a plain var in `wrangler.json`. The free plan allows about 10 browser minutes a day, roughly one capture every 10 seconds; beyond that the API returns 429 and the editor says to wait.
+
+### Project display fields
+
+```bash
+pnpm exec wrangler d1 execute portfolio-db --local  --file=src/worker/db/migrations/2026-12-23_project_display_fields.sql
+pnpm exec wrangler d1 execute portfolio-db --remote --file=src/worker/db/migrations/2026-12-23_project_display_fields.sql
 ```
 
 ---
@@ -198,7 +219,7 @@ npx wrangler d1 execute portfolio-db --remote --file=src/worker/db/migrations/20
 ## Step 7 — Verify TypeScript Compiles
 
 ```bash
-npx tsc -b
+pnpm exec tsc -b
 ```
 
 No output means no errors. This checks all three TypeScript configs (worker, app, node) via project references.
@@ -208,7 +229,7 @@ No output means no errors. This checks all three TypeScript configs (worker, app
 ## Step 8 — Run Locally
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 The Cloudflare Vite plugin starts the worker and the React app together. The worker runs on `localhost:5173`. Test the API:
@@ -236,7 +257,7 @@ curl http://localhost:5173/api/admin/projects \
 ## Step 9 — Deploy
 
 ```bash
-npm run deploy
+pnpm run deploy
 ```
 
 This runs `wrangler deploy`, which bundles the worker and pushes it to Cloudflare's edge network. After deploy, your API is live at `https://portfolio.<your-subdomain>.workers.dev`.
@@ -247,14 +268,14 @@ This runs `wrangler deploy`, which bundles the worker and pushes it to Cloudflar
 
 | Command | What it does |
 |---------|-------------|
-| `npm run dev` | Start local dev server (worker + React) |
-| `npm run build` | TypeScript check + Vite bundle |
-| `npm run deploy` | Deploy to Cloudflare |
-| `npm run cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.json` |
-| `npx wrangler d1 execute portfolio-db --command="SELECT * FROM projects" --remote` | Query the remote D1 database |
-| `npx wrangler d1 execute portfolio-db --command="SELECT * FROM projects"` | Query the local D1 database |
-| `npx wrangler secret list` | List secret names (not values) for the worker |
-| `npx wrangler tail` | Stream live logs from the deployed worker |
+| `pnpm run dev` | Start local dev server (worker + React) |
+| `pnpm run build` | TypeScript check + Vite bundle |
+| `pnpm run deploy` | Deploy to Cloudflare |
+| `pnpm run cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.json` |
+| `pnpm exec wrangler d1 execute portfolio-db --command="SELECT * FROM projects" --remote` | Query the remote D1 database |
+| `pnpm exec wrangler d1 execute portfolio-db --command="SELECT * FROM projects"` | Query the local D1 database |
+| `pnpm exec wrangler secret list` | List secret names (not values) for the worker |
+| `pnpm exec wrangler tail` | Stream live logs from the deployed worker |
 
 ---
 
@@ -293,9 +314,9 @@ If you need to reset the database to the original mock data:
 
 ```bash
 # Drop and recreate all tables
-npx wrangler d1 execute portfolio-db --command="DROP TABLE IF EXISTS projects; DROP TABLE IF EXISTS blog_posts; DROP TABLE IF EXISTS notes; DROP TABLE IF EXISTS stream_events; DROP TABLE IF EXISTS site_content;" --remote
+pnpm exec wrangler d1 execute portfolio-db --command="DROP TABLE IF EXISTS projects; DROP TABLE IF EXISTS blog_posts; DROP TABLE IF EXISTS notes; DROP TABLE IF EXISTS stream_events; DROP TABLE IF EXISTS site_content;" --remote
 
 # Re-run schema + seed
-npx wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql --remote
-npx wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql --remote
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/schema.sql --remote
+pnpm exec wrangler d1 execute portfolio-db --file=src/worker/db/seed.sql --remote
 ```

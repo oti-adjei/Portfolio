@@ -121,6 +121,15 @@ Required vars/bindings in `/Volumes/Georgie/Development/Personal/Brand/Portfolio
 - `POST /api/admin/projects`
 - `PUT /api/admin/projects/:id`
 - `DELETE /api/admin/projects/:id`
+- Display fields: `featured` (bool, shown in Selected), `status` (`building` | `shipped` | `experiment`), `icon_url`, `accent_color` (`#rrggbb` or `''`). Gallery images may carry `type`: `web` | `mobile` | `product`.
+- On `PUT`, `featured`, `status`, `icon_url`, `accent_color`, `sort_order` and `published` keep their stored value when the body leaves them out. `sort_order` used to reset to 0 on every admin save.
+
+### Import
+
+- `GET /api/admin/import/status` → `{ "screenshots": boolean }`: whether `BROWSER_RUN_TOKEN` is set.
+- `POST /api/admin/import/preview` `{ "url": "https://…", "screenshot": true }` → `{ url, title, description, siteName, thumbnailUrl, iconUrl, screenshotUrl, warnings[] }`. Reads the page's meta tags. The share image, icon (SVG icons rendered to PNG) and optional desktop screenshot are copied into R2, so every returned URL is on `img.hearvie.dev`. A step that fails becomes a warning, not an error.
+- `POST /api/admin/import/screenshot` `{ "url": "https://…", "device": "desktop" | "mobile" }` → `{ "url": "https://img.hearvie.dev/…" }`. Desktop 1440×900; mobile 390×844 @2x. Errors: `400` bad URL, `503` no token, `502` capture failed (including the free plan's rate limit).
+- Only public `http(s)` URLs are accepted: localhost, `.local` / `.internal`, private IPv4 ranges and IPv6 literals are refused.
 
 ### Blog
 

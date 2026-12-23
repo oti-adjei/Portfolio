@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useContent } from '@/public/contexts/PublicContentContext';
 import Reveal from '@/components/Reveal';
@@ -34,16 +34,11 @@ export default function ExperimentLibrary() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const initial = location.hash.replace('#', '');
-  const [tab, setTab] = useState<Tab>(isTab(initial) ? initial : 'writing');
-
-  useEffect(() => {
-    const next = location.hash.replace('#', '');
-    if (isTab(next) && next !== tab) setTab(next);
-  }, [location.hash]);
+  // The hash is the single source of truth for the active tab.
+  const hashTab = location.hash.replace('#', '');
+  const tab: Tab = isTab(hashTab) ? hashTab : 'writing';
 
   const switchTab = (id: Tab) => {
-    setTab(id);
     navigate(`/library#${id}`, { replace: true });
   };
 

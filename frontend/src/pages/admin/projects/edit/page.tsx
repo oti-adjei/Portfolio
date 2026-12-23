@@ -3,7 +3,10 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import AdminLayout from '../../../../components/admin/AdminLayout';
 import { Button, Field, ImageField, PageHeader, StatusBadge } from '../../../../components/admin/ui';
 import { useContent } from '../../../../admin/contexts/AdminContentContext';
-import type { Project } from '../../../../types/siteContent';
+import type { Project, ProjectStatus } from '../../../../types/siteContent';
+import ImportFromUrl from '../../../../components/admin/projects/ImportFromUrl';
+import GalleryTools from '../../../../components/admin/projects/GalleryTools';
+import { IMAGE_TYPE_OPTIONS, STATUS_OPTIONS, type ImageType } from '../../../../components/admin/projects/imageTypes';
 
 export default function EditProject() {
   const { id } = useParams<{ id: string }>();
@@ -53,6 +56,10 @@ export default function EditProject() {
         // New projects start as drafts: publishing an empty project would put a blank
         // card on the live site the moment it is created.
         published: false,
+        featured: false,
+        status: 'building',
+        iconUrl: '',
+        accentColor: '',
       });
     } else {
       const existingProject = content.projects.find((p) => String(p.id) === String(id));
@@ -169,21 +176,19 @@ export default function EditProject() {
   // ------------------------------------------------------------
   const addGalleryImage = () => {
     if (!project) return;
+    // Empty, so the ImageField prompts for an upload. This used to insert a readdy.ai
+    // generated-image URL left over from the original scaffold.
     setProject({
       ...project,
-      gallery: {
-        images: [
-          ...project.gallery.images,
-          {
-            url:
-              'https://readdy.ai/api/search-image?query=modern%20design%20interface%20clean%20professional&width=1200&height=800&seq=gallery-' +
-              Date.now() +
-              '&orientation=landscape',
-            caption: '',
-          },
-        ],
-      },
+      gallery: { images: [...project.gallery.images, { url: '', caption: '', type: 'web' }] },
     });
+  };
+
+  const setGalleryImageType = (index: number, type: ImageType) => {
+    if (!project) return;
+    const newImages = [...project.gallery.images];
+    newImages[index] = { ...newImages[index], type };
+    setProject({ ...project, gallery: { images: newImages } });
   };
 
   const updateGalleryImage = (index: number, field: 'url' | 'caption', value: string) => {
@@ -290,6 +295,8 @@ export default function EditProject() {
             {/* ---------- Basic Info ---------- */}
             {activeTab === 'basic' && (
               <div className="space-y-6">
+                <ImportFromUrl project={project} onApply={setProject} />
+
                 <Field
                   label="Project Title"
                   value={project.title}
@@ -330,6 +337,63 @@ export default function EditProject() {
                     onChange={(value) => setProject({ ...project, year: value })}
                     placeholder="2024"
                   />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <Field
+                    as="select"
+                    label="Status"
+                    value={project.status ?? 'shipped'}
+                    onChange={(value) => setProject({ ...project, status: value as ProjectStatus })}
+                    options={STATUS_OPTIONS}
+                    hint="Shown on the works page so visitors can tell what's live, in progress or a side experiment."
+                  />
+                  <div>
+                    <span className="block text-[12px] font-medium text-gray-700 mb-1.5">Selected</span>
+                    <label className="flex items-start gap-3 px-4 py-2.5 rounded-xl ring-1 ring-gray-200 bg-white cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={project.featured ?? false}
+                        onChange={(e) => setProject({ ...project, featured: e.target.checked })}
+                      />
+                      <span className="text-[13px] text-gray-700">
+                        Feature in Selected
+                        <span className="block text-[12px] text-gray-400">The bento at the top of /works. Aim for five or six.</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr] gap-6">
+                  <ImageField
+                    label="Icon"
+                    value={project.iconUrl ?? ''}
+                    onChange={(value) => setProject({ ...project, iconUrl: value })}
+                    aspectRatio="1/1"
+                    hint="Square app icon or logo. Leave empty for a lettered tile."
+                  />
+                  <div className="space-y-1.5">
+                    <label htmlFor="accent-color" className="block text-[12px] font-medium text-gray-700">
+                      Card colour
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <input
+                        id="accent-color"
+                        type="color"
+                        value={project.accentColor || '#E5EAE3'}
+                        onChange={(e) => setProject({ ...project, accentColor: e.target.value })}
+                        className="h-10 w-14 rounded-lg ring-1 ring-gray-200 bg-white cursor-pointer"
+                      />
+                      <span className="text-[13px] text-gray-600 font-mono">{project.accentColor || 'From category'}</span>
+                      {project.accentColor ? (
+                        <Button size="sm" variant="ghost" onClick={() => setProject({ ...project, accentColor: '' })}>
+                          Reset
+                        </Button>
+                      ) : null}
+                    </div>
+                    <p className="text-[12px] text-gray-400">Tint behind the icon on cards and the project page header. Keep it soft.</p>
+                  </div>
                 </div>
 
                 <ImageField
@@ -556,6 +620,13 @@ export default function EditProject() {
                   </div>
                 </div>
 
+                <GalleryTools
+                  siteUrl={project.links?.[0]?.url ?? ''}
+                  onAdd={(images) =>
+                    setProject({ ...project, gallery: { images: [...project.gallery.images, ...images] } })
+                  }
+                />
+
                 <div className="space-y-4">
                   {project.gallery.images.map((image, index) => (
                     <div key={index} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
@@ -583,6 +654,14 @@ export default function EditProject() {
                             value={image.url}
                             onChange={(value) => updateGalleryImage(index, 'url', value)}
                             aspectRatio="16/9"
+                          />
+
+                          <Field
+                            as="select"
+                            label="This image is"
+                            value={image.type ?? 'web'}
+                            onChange={(value) => setGalleryImageType(index, value as ImageType)}
+                            options={IMAGE_TYPE_OPTIONS}
                           />
 
                           <Field

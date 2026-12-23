@@ -346,7 +346,17 @@ export interface Project {
     images: GalleryImage[];
   };
   published: boolean;
+  /** Shown in "Selected" at the top of the works page. */
+  featured?: boolean;
+  /** What kind of work it is: still being built, shipped, or an experiment. */
+  status?: ProjectStatus;
+  /** Square app icon or logo for list rows and cards. '' = lettered tile. */
+  iconUrl?: string;
+  /** '#rrggbb' tint for the card and sheet header. '' = derived from the category. */
+  accentColor?: string;
 }
+
+export type ProjectStatus = 'building' | 'shipped' | 'experiment';
 
 export interface ProjectLink {
   label: string;
@@ -356,7 +366,8 @@ export interface ProjectLink {
 export interface GalleryImage {
   url: string;
   caption: string;
-  type?: 'web' | 'mobile';
+  /** Website screenshot, phone screen, or a product shot / render you made. */
+  type?: 'web' | 'mobile' | 'product';
 }
 
 export interface StreamsPage {

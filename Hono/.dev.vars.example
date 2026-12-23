@@ -23,3 +23,9 @@ NEWSLETTER_POSTAL_ADDRESS=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:you@example.com
+
+# Screenshots for "Import from URL" (Cloudflare Browser Run). Optional: without it the
+# importer still copies a site's share image and icon, it just can't take screenshots.
+# Create an API token with the "Browser Run - Edit" permission, then for production run
+#   pnpm exec wrangler secret put BROWSER_RUN_TOKEN
+BROWSER_RUN_TOKEN=

@@ -62,9 +62,9 @@ while IFS= read -r -d '' file; do
   else
     echo "uploading: $rel -> $key"
     if [[ $REMOTE -eq 1 ]]; then
-      npx wrangler r2 object put "$BUCKET/$key" --file="$file" --remote >/dev/null
+      pnpm exec wrangler r2 object put "$BUCKET/$key" --file="$file" --remote >/dev/null
     else
-      npx wrangler r2 object put "$BUCKET/$key" --file="$file" --local >/dev/null
+      pnpm exec wrangler r2 object put "$BUCKET/$key" --file="$file" --local >/dev/null
     fi
   fi
 
@@ -120,5 +120,5 @@ echo "Files handled: $COUNT"
 echo "SQL written to: $OUT_SQL"
 echo ""
 echo "Next:"
-echo "  1. Back up first: npx wrangler d1 export portfolio-db --remote --output=backup-before-r2.sql"
+echo "  1. Back up first: pnpm exec wrangler d1 export portfolio-db --remote --output=backup-before-r2.sql"
 echo "  2. Inspect the SQL, apply --local, verify, then --remote."

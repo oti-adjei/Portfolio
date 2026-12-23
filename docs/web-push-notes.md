@@ -87,7 +87,7 @@ It's public-key cryptography, which if you haven't used it works like this: you 
 
 The flow:
 
-1. You generate one VAPID keypair, once, ever. (`npm run generate:vapid`)
+1. You generate one VAPID keypair, once, ever. (`pnpm run generate:vapid`)
 2. The **public** key gets handed to the browser when subscribing (`applicationServerKey` above). The push service records it against that subscription.
 3. Every time you send, you attach a short-lived **JWT** signed with your **private** key.
 4. The push service verifies that signature against the public key it recorded. Mismatch → rejected.
@@ -310,7 +310,7 @@ Push fails **quietly** more often than it fails loudly. This table is the debugg
 ### Debugging tools
 
 ```bash
-npx wrangler tail                 # live Worker logs — push failures are logged here
+pnpm exec wrangler tail                 # live Worker logs — push failures are logged here
 ```
 
 On desktop Chrome, `chrome://serviceworker-internals` shows registered workers and lets you push a fake event. Safari's Web Inspector can attach to an iPhone's installed web app over USB (Settings → Safari → Advanced → Web Inspector on the phone).

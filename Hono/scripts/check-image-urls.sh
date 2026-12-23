@@ -10,7 +10,7 @@ DB="portfolio-db"
 MODE="--local"
 [[ "${1:-}" == "--remote" ]] && MODE="--remote"
 
-RAW=$(npx wrangler d1 execute "$DB" $MODE --json --command \
+RAW=$(pnpm exec wrangler d1 execute "$DB" $MODE --json --command \
   "SELECT thumbnail_url AS u FROM projects WHERE thumbnail_url != ''
    UNION SELECT gallery_images FROM projects WHERE gallery_images != ''
    UNION SELECT value FROM site_content") || {

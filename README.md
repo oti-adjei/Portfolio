@@ -13,7 +13,7 @@ Live site: [hearvie.dev](https://hearvie.dev)
 | `docs/` | `design-system.md` and local-only notes |
 | `CHANGELOG.md` | Running log of every meaningful change, newest first |
 
-The two folders are independent npm projects. There is no workspace root — install and run scripts inside each one.
+The two folders are independent pnpm projects. There is no workspace root — install and run scripts inside each one.
 
 ## Stack
 
@@ -26,14 +26,14 @@ The two folders are independent npm projects. There is no workspace root — ins
 # API (terminal 1)
 cd Hono
 cp .dev.vars.example .dev.vars   # fill in admin creds, JWT secret, Resend key
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 
 # Site (terminal 2)
 cd frontend
 cp .env.example .env
-npm install
-npm run dev                      # http://localhost:5173
+pnpm install
+pnpm run dev                      # http://localhost:5173
 ```
 
 `frontend/.env`:
@@ -41,7 +41,7 @@ npm run dev                      # http://localhost:5173
 - `VITE_API_BASE_URL` — point at the Worker. Leave empty to use same-origin `/api/*`.
 - `VITE_CONTENT_SOURCE` — `api` or `mock`.
 
-**Mock mode needs no backend at all.** `VITE_CONTENT_SOURCE=mock npm run dev` runs the whole site, admin included, off `src/mocks/siteContent.ts` with in-memory writes. Details in [`frontend/SETUP_DATA_SOURCE.md`](frontend/SETUP_DATA_SOURCE.md).
+**Mock mode needs no backend at all.** `VITE_CONTENT_SOURCE=mock pnpm run dev` runs the whole site, admin included, off `src/mocks/siteContent.ts` with in-memory writes. Details in [`frontend/SETUP_DATA_SOURCE.md`](frontend/SETUP_DATA_SOURCE.md).
 
 ## Site structure
 
@@ -59,32 +59,32 @@ When a V3 lands it takes the root and V2 moves to `/v2/*`. URLs that only ever e
 Frontend (`cd frontend`):
 
 ```bash
-npm run dev       # dev server
-npm run build     # tsc -b && vite build — full type-check
-npm run lint
-npm run preview
+pnpm run dev       # dev server
+pnpm run build     # tsc -b && vite build — full type-check
+pnpm run lint
+pnpm run preview
 ```
 
 Backend (`cd Hono`):
 
 ```bash
-npm run dev        # local Worker + D1
-npm run check      # tsc && vite build && wrangler deploy --dry-run
-npm run deploy     # wrangler deploy
-npm run cf-typegen # regenerate binding types after editing wrangler.json
-npx wrangler tail  # live logs
+pnpm run dev        # local Worker + D1
+pnpm run check      # tsc && vite build && wrangler deploy --dry-run
+pnpm run deploy     # wrangler deploy
+pnpm run cf-typegen # regenerate binding types after editing wrangler.json
+pnpm exec wrangler tail  # live logs
 ```
 
-There is no test suite. Verification is `npm run build` (type-check) plus `npm run lint`.
+There is no test suite. Verification is `pnpm run build` (type-check) plus `pnpm run lint`.
 
 ## Deployment
 
 Both halves deploy from git — a push builds them. There is no CI workflow in this repo; both projects are wired to the repo in the Cloudflare dashboard, and their build settings live there.
 
 - **Site (`frontend/`)** — Cloudflare Pages. Env vars (`VITE_API_BASE_URL`, `VITE_CONTENT_SOURCE`) are set in the Pages project.
-- **API (`Hono/`)** — Workers Builds, root directory `Hono/`. Bindings come from `wrangler.json`, so adding one there is enough — do not also add it in the dashboard, it gets overwritten. Secrets are the exception: set them with `npx wrangler secret put`, never from `.dev.vars`.
+- **API (`Hono/`)** — Workers Builds, root directory `Hono/`. Bindings come from `wrangler.json`, so adding one there is enough — do not also add it in the dashboard, it gets overwritten. Secrets are the exception: set them with `pnpm exec wrangler secret put`, never from `.dev.vars`.
 
-`npm run deploy` in `Hono/` still works for an out-of-band deploy, but it needs a local Wrangler login with the right account and scopes.
+`pnpm run deploy` in `Hono/` still works for an out-of-band deploy, but it needs a local Wrangler login with the right account and scopes.
 
 After moving the API to a new origin, update `CORS_ALLOWED_ORIGINS` on the Worker and `VITE_API_BASE_URL` in the Pages project.
 

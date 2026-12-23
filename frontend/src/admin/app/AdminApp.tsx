@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { AdminAuthProvider } from "../contexts/AdminAuthContext";
-import { AdminContentProvider } from "../contexts/AdminContentContext";
+import { AdminAuthProvider } from "../contexts/AdminAuthProvider";
+import { AdminContentProvider } from "../contexts/AdminContentProvider";
 import { AdminRoutes } from "../router";
 import { useAdminInstallMeta } from "./useAdminInstallMeta";
 

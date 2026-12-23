@@ -12,8 +12,8 @@
 -- than something that needs re-running.
 --
 -- Apply:
---   npx wrangler d1 execute portfolio-db --local  --file=scripts/migrations/2026-08-27_normalize_project_categories.sql
---   npx wrangler d1 execute portfolio-db --remote --file=scripts/migrations/2026-08-27_normalize_project_categories.sql
+--   pnpm exec wrangler d1 execute portfolio-db --local  --file=scripts/migrations/2026-08-27_normalize_project_categories.sql
+--   pnpm exec wrangler d1 execute portfolio-db --remote --file=scripts/migrations/2026-08-27_normalize_project_categories.sql
 
 UPDATE projects
    SET category = UPPER(category),

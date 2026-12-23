@@ -5,6 +5,65 @@ Entries are ordered newest first.
 
 ---
 
+## 2026-12-23
+
+### v1 — gated behind the admin login
+
+`/v1/*` now opens only in a browser with an unexpired admin token (`public/router/V1Gate.tsx`); everyone else gets a short "this version is private" page, and the routes carry `noindex`. It's a curtain, not security: V1's code still ships in the public bundle and its content comes from the public API.
+
+### projects — status, Selected, icons, and getting images in
+
+**Data.** Projects gain `featured` (shown in Selected), `status` (`building` / `shipped` / `experiment`), `icon_url` and `accent_color`. Gallery images gain a `product` type next to `web` and `mobile`. Migration: `Hono/src/worker/db/migrations/2026-12-23_project_display_fields.sql`. The mappers now keep a gallery image's `type`; before, every admin save erased it.
+
+**Bug fixed: order reset on save.** The admin never sent `sort_order`, and `PUT` wrote whatever arrived, so each save reset a project to 0. `PUT` now keeps the stored value for `featured`, `status`, `icon_url`, `accent_color`, `sort_order` and `published` when the body leaves them out.
+
+**Import from URL** (`/api/admin/import`, `services/importer.ts`). Paste a live URL in the project editor to pull the title, description, share image and icon. Images are copied into R2 and SVG icons are rendered to PNG, since R2 uploads refuse SVG. Nothing applies until you tick it, and only empty fields are pre-ticked. Only public http(s) hosts are fetched.
+
+**Screenshots** through Cloudflare Browser Run (REST, `BROWSER_RUN_TOKEN` secret + `CF_ACCOUNT_ID` var), desktop or phone. Inert without the token.
+
+**Gallery.** Upload several images at once, mark each as website / phone / product, and capture screenshots straight into it. "Add image" no longer inserts a readdy.ai placeholder URL.
+
+**Data script:** `Hono/scripts/migrations/2026-12-23_add_products_and_statuses.sql`:
+- Adds Tinsdo, Gally, Filla, Chale, Mote and Hear Am.
+- Fixes Zook: title, links, category TOOL.
+- Links PriPri to its live site and strips stray `▎` from Wolevo.
+- Renames Nagyique Boutique to Nagye Boutique (built through Senvon Studio).
+- Unpublishes Scribble Notes, Royal Park (a prospective client), Hivelabs, Lobab, Home Sweet Home, Envoyer GH, Dear Akua, FlexDown and Pokebook. Nothing is deleted.
+- Sets statuses, the Selected six (Zook, Mote, Gally, Filla, Senvon Studio, Nagye Boutique), and an explicit order.
+- Applied to production on 2026-12-23. The first run also published an old hidden seed copy of Zook (`zook-deploy-controller`) because it shares the title; it was hidden again, and the script now guards against it. Nagye Boutique's link is corrected to nagyeboutique.ca and Wolevo links to its GitHub repo. The Worker with the import endpoints was deployed the same day.
+
+### works — design D at /works/alt and /project/:id/alt
+
+These are new pages alongside the current ones, which are unchanged. Code is in `frontend/src/pages/public/v2/alt/`.
+
+**Works page:**
+- Selected is a bento on desktop and tablet and cards on a phone.
+- The Index can be viewed as a list or as cards. List rows open a centred fan of three previews on hover. Filters by status.
+- Motion uses one ease-out and one spring curve, and all of it is off under `prefers-reduced-motion`.
+
+**Project sheets:**
+- One skeleton for every project: tinted hero, numbered details box, challenge / approach / outcome, gallery, next-project card, and a phone action bar.
+- The visuals change by category: a browser frame for the web, a phone for mobile, a macOS window for desktop, and big lettering on dark for tools.
+- GitHub stars load client-side and are cached for the session.
+- Links use React Router's `viewTransition`.
+
+### repo — pnpm replaces npm
+
+Both `frontend/` and `Hono/` now use pnpm. The npm lockfiles were converted with `pnpm import`, so every dependency stays at the version npm had locked — no upgrades came with the switch. Both `package.json` files pin `"packageManager": "pnpm@12.4.1"` so Cloudflare Pages and Workers Builds install with the same pnpm. pnpm blocks dependency build scripts by default; each project's `pnpm-workspace.yaml` approves only what is needed (`esbuild`, and `workerd` in `Hono/`; `sharp` is denied, it ships prebuilt binaries). Commands in the README, CLAUDE.md, SETUP guides and scripts now read `pnpm run` / `pnpm exec`.
+
+### frontend — lint errors cleared outside V1
+
+`pnpm run lint` reported 31 errors. Every one outside the archived V1 pages is fixed; the 4 left are in V1 and stay as they are.
+
+- **Contexts split from providers.** `AdminAuthContext`, `AdminContentContext` and `PublicContentContext` each exported a provider component next to a hook, which breaks Vite fast refresh. Providers moved to `*Provider.tsx`; the context files keep the context and hooks, so none of the ~60 `useContent`/`useAuth` imports changed.
+- **Admin session read synchronously.** `AdminAuthProvider` read the stored token in an effect, which cost an extra render and a loading flash. It now reads localStorage in the initial state; `isLoading` is always `false` and stays in the shape because `ProtectedRoute` reads it.
+- **Admin inbox counts could go stale.** `inboxTotals` was missing from the admin content context's memo dependencies, so a count change alone didn't reach the dashboard.
+- **Library tab follows the URL hash only.** The tab was state mirrored from the hash in an effect; it is now derived from the hash directly.
+- **Admin mobile menu** closes on navigation during render rather than in an effect.
+- `any` in the home/about/contact editors' field updaters is now `unknown`; the `/experiment/project/:id` redirect component moved out of the router config.
+
+---
+
 ## 2026-09-15
 
 ### admin — Project category is now free text, not a three-option select
