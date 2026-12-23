@@ -7,6 +7,12 @@ Entries are ordered newest first.
 
 ## 2026-12-23
 
+### works/alt — bento tiles peek like the phone cards; landing-page covers
+
+Every Selected tile with an image now uses the phone card's treatment: tint, icon and name, and the screenshot rising from the bottom edge. Before, most tiles showed the image full-bleed. The layout is landscape-only (big 7×5, wide 5×3, then four 3×4 tiles), so a screenshot always reads. The first project gets the big tile, so Selected is now ordered Mote, Gally, Filla, Senvon Studio, Nagye Boutique, Zook.
+
+Zook, Mote, Gally and PriPri get covers captured from their landing pages (headless Chrome, 1440×900 @1.5x, uploaded to R2). PriPri's old images showed a different app; its gallery is cleared. Mote's tile is tinted to match its site. Script: `Hono/scripts/migrations/2026-12-23_landing_screenshots.sql`, applied to production.
+
 ### v1 — gated behind the admin login
 
 `/v1/*` now opens only in a browser with an unexpired admin token (`public/router/V1Gate.tsx`); everyone else gets a short "this version is private" page, and the routes carry `noindex`. It's a curtain, not security: V1's code still ships in the public bundle and its content comes from the public API.

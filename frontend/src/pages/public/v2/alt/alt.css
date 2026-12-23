@@ -36,23 +36,29 @@
 /* ---------- Selected: bento (desktop/tablet), cards (phone) ---------- */
 .wa-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 80px; grid-auto-flow: dense; gap: 12px; }
 .wa-bento > * { grid-column: span var(--dc); grid-row: span var(--dr); }
-.wa-bento > .wa-intro { grid-column: 10 / 13; grid-row: 1 / 3; }
+.wa-bento > .wa-intro { grid-column: 8 / 13; grid-row: 4 / 6; }
 .wa-t { position: relative; display: flex; flex-direction: column; padding: 22px; border-radius: 22px; overflow: hidden; background: #ECEAE4; min-width: 0; transition: transform var(--d-spring) var(--e-spring); animation: wa-rise .55s var(--e-out) both; }
 a.wa-t:hover { transform: translateY(-3px); }
-.wa-t .wa-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform var(--d-spring) var(--e-spring); }
-a.wa-t:hover .wa-fill { transform: scale(1.03); }
-.wa-t.wa-dim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(2,35,28,.45), rgba(2,35,28,0) 55%); }
-.wa-chip { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); max-width: calc(100% - 28px); }
-.wa-chip b { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wa-chip em { font-style: normal; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .wa-go { position: absolute; top: 14px; right: 14px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 15px; opacity: 0; transform: scale(.85); transition: opacity var(--d-base) var(--e-out), transform var(--d-slow) var(--e-out); }
 a.wa-t:hover .wa-go, a.wa-t:focus-visible .wa-go { opacity: 1; transform: none; }
 .wa-t-dark { background: var(--ink); color: #F6F5F1; }
 .wa-t-word { font-size: clamp(64px, 7vw, 112px); line-height: .8; letter-spacing: -.06em; font-weight: 500; margin-top: 24px; word-break: break-word; }
 .wa-tagchip { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .02em; border: 1px solid rgba(246,245,241,.3); border-radius: 8px; padding: 6px 10px; align-self: flex-start; }
-.wa-peek-img { position: absolute; left: 22px; bottom: -30px; width: calc(100% + 18px); height: 60%; object-fit: cover; object-position: top left; border-radius: 10px 10px 0 0; box-shadow: 0 12px 32px rgba(2,35,28,.18); transition: transform var(--d-spring) var(--e-spring); }
-a.wa-t:hover .wa-peek-img { transform: translateY(-6px); }
 .wa-intro { background: #fff; border: 1px solid rgba(2,35,28,.12); }
+/* Peek tile: the same treatment as the phone cards — tint, icon and name, and the product's
+   screenshot rising out of the bottom edge. --pk-top is where the screenshot starts. */
+.wa-pk { --pk-top: 92px; }
+.wa-pk.wa-pk-big { --pk-top: 118px; }
+.wa-pk-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.wa-pk-head .wa-ic { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; box-shadow: 0 2px 10px rgba(2,35,28,.10); }
+.wa-pk-big .wa-pk-head .wa-ic { width: 56px; height: 56px; border-radius: 15px; font-size: 19px; }
+.wa-pk-name { display: flex; flex-direction: column; min-width: 0; }
+.wa-pk-name b { font-weight: 400; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-pk-big .wa-pk-name b { font-size: 30px; letter-spacing: -.02em; }
+.wa-pk-name span { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-pk-big .wa-pk-name span { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wa-pk-img { position: absolute; left: 22px; top: var(--pk-top); width: calc(100% - 22px + 28px); height: calc(100% - var(--pk-top) + 24px); object-fit: cover; object-position: top left; border-radius: 10px 10px 0 0; box-shadow: 0 12px 32px rgba(2,35,28,.18); transition: transform var(--d-spring) var(--e-spring); }
+a.wa-t:hover .wa-pk-img { transform: translateY(-8px); }
 .wa-cards.wa-sel-cards { display: none; }
 @media (max-width: 1100px) {
   .wa-bento { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 78px; }

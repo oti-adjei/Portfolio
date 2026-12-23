@@ -5,20 +5,25 @@ import ProjectIcon from './ProjectIcon';
 import { coverImage, isDark, oneLiner, shortKind, tint, vtName } from './look';
 
 /**
- * Tile sizes in order, as [desktop cols, rows, tablet cols, rows] on a 12- / 6-column grid.
- * With `grid-auto-flow: dense` and the intro tile pinned top-right, six projects pack into
- * the exact canvas layout; other counts still fill top to bottom.
+ * Tile sizes in Selected order, as [desktop cols, rows, tablet cols, rows] on a 12- / 6-column
+ * grid of 80px rows. Every tile is landscape or near-square, so a screenshot always reads:
+ *
+ *   desktop  [ big 7×5        ][ wide 5×3   ]      tablet  [ big 6×4          ]
+ *            [                ][ intro 5×2  ]              [ 3×3   ][ 3×3     ]
+ *            [ 3×4 ][ 3×4 ][ 3×4 ][ 3×4 ]                   [ 3×3   ][ 3×3     ]
+ *                                                           [ wide 6×3         ]
+ *
+ * So the first project gets the most room: order Selected with the most visual product first.
  */
 const SIZES: [number, number, number, number][] = [
-  [6, 5, 4, 4], // big
-  [3, 6, 2, 6], // tall column
-  [3, 4, 2, 3], // tall
-  [4, 4, 2, 3], // square → peek
-  [2, 4, 2, 3], // narrow
-  [6, 3, 4, 2], // wide strip → peek
+  [7, 5, 6, 4],
+  [5, 3, 3, 3],
+  [3, 4, 3, 3],
+  [3, 4, 3, 3],
+  [3, 4, 3, 3],
+  [3, 4, 6, 3],
 ];
-const EXTRA: [number, number, number, number] = [4, 4, 3, 3];
-const PEEK = new Set([3, 5]);
+const EXTRA: [number, number, number, number] = [3, 4, 3, 3];
 
 export default function SelectedBento({ projects, total, hrefFor }: { projects: Project[]; total: number; hrefFor: (p: Project) => string }) {
   return (
@@ -26,7 +31,7 @@ export default function SelectedBento({ projects, total, hrefFor }: { projects: 
       {projects.map((p, i) => {
         const [dc, dr, tc, tr] = SIZES[i] ?? EXTRA;
         const style = { '--dc': dc, '--dr': dr, '--tc': tc, '--tr': tr, animationDelay: `${i * 50}ms`, viewTransitionName: vtName(p) } as CSSProperties;
-        return <Tile key={p.id} project={p} to={hrefFor(p)} style={style} peek={PEEK.has(i)} />;
+        return <Tile key={p.id} project={p} to={hrefFor(p)} style={style} big={i === 0} />;
       })}
       <div className="wa-t wa-intro" aria-hidden="true">
         <span className="wa-mono" style={{ color: 'var(--muted)' }}>Selected</span>
@@ -39,14 +44,14 @@ export default function SelectedBento({ projects, total, hrefFor }: { projects: 
   );
 }
 
-function Tile({ project: p, to, style, peek }: { project: Project; to: string; style: CSSProperties; peek: boolean }) {
+function Tile({ project: p, to, style, big }: { project: Project; to: string; style: CSSProperties; big: boolean }) {
   const cover = coverImage(p);
   const bg = tint(p);
+  const dark = isDark(bg);
   const title = p.title.trim();
 
   // No image: a type tile — big lettering on the project's tint (dark for tools).
   if (!cover) {
-    const dark = isDark(bg);
     return (
       <Link to={to} viewTransition className={`wa-t ${dark ? 'wa-t-dark' : ''}`} style={{ ...style, background: bg }}>
         <span className="wa-mono" style={{ display: 'flex', justifyContent: 'space-between', opacity: 0.6 }}>
@@ -65,33 +70,22 @@ function Tile({ project: p, to, style, peek }: { project: Project; to: string; s
     );
   }
 
-  // Peek: text on the tint, the screenshot sliding in from the bottom edge.
-  if (peek) {
-    return (
-      <Link to={to} viewTransition className="wa-t" style={{ ...style, background: bg, color: isDark(bg) ? '#F6F5F1' : undefined }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative', zIndex: 1 }}>
-          <ProjectIcon project={p} look="white" className="wa-ic" style={{ width: 40, height: 40, borderRadius: 11, background: '#fff', color: 'var(--ink)', fontSize: 15 }} />
-          <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <span style={{ fontSize: 20, letterSpacing: '-0.01em' }}>{title}</span>
-            <span style={{ fontSize: 13, opacity: 0.7, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{oneLiner(p)}</span>
-          </span>
-        </span>
-        <img className="wa-peek-img" src={cover} alt="" loading="lazy" />
-        <span className="wa-go" aria-hidden="true">↗</span>
-      </Link>
-    );
-  }
-
-  // Image: the cover fills the tile, name in a pill.
+  // Peek: icon and name on the tint, the screenshot rising out of the bottom edge.
   return (
-    <Link to={to} viewTransition className="wa-t wa-dim" style={{ ...style, background: bg }}>
-      <img className="wa-fill" src={cover} alt="" loading="lazy" />
-      <span className="wa-chip">
-        <b>{title}</b>
-        <em>
-          {shortKind(p)} · {p.year}
-        </em>
+    <Link
+      to={to}
+      viewTransition
+      className={`wa-t wa-pk ${big ? 'wa-pk-big' : ''}`}
+      style={{ ...style, background: bg, color: dark ? '#F6F5F1' : undefined }}
+    >
+      <span className="wa-pk-head">
+        <ProjectIcon project={p} look="white" className="wa-ic" />
+        <span className="wa-pk-name">
+          <b>{title}</b>
+          <span>{oneLiner(p)}</span>
+        </span>
       </span>
+      <img className="wa-pk-img" src={cover} alt="" loading="lazy" />
       <span className="wa-go" aria-hidden="true">↗</span>
     </Link>
   );
