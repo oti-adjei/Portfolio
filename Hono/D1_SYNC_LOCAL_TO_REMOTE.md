@@ -27,7 +27,7 @@ Sync `projects` from `frontend/src/mocks/siteContent.ts` to both local and remot
 
 ```bash
 cd /Volumes/Georgie/Development/Personal/Brand/Portfolio/Hono
-npm run sync:projects-from-mock
+pnpm run sync:projects-from-mock
 ```
 
 Optional:
@@ -43,35 +43,35 @@ Optional:
 ### 1) Backup current remote DB to Desktop
 
 ```bash
-npx wrangler d1 export portfolio-db --remote --output ~/Desktop/remote-backup-$(date +%Y%m%d-%H%M%S).sql
+pnpm exec wrangler d1 export portfolio-db --remote --output ~/Desktop/remote-backup-$(date +%Y%m%d-%H%M%S).sql
 ```
 
 ### 2) Export local DB snapshot to Desktop
 
 ```bash
-npx wrangler d1 export portfolio-db --local --output ~/Desktop/local-latest.sql
+pnpm exec wrangler d1 export portfolio-db --local --output ~/Desktop/local-latest.sql
 ```
 
 ### 3) Reset remote tables (destructive)
 
 ```bash
-npx wrangler d1 execute portfolio-db --remote --command "DROP TABLE IF EXISTS request_throttle; DROP TABLE IF EXISTS contact_submissions; DROP TABLE IF EXISTS newsletter_subscribers; DROP TABLE IF EXISTS site_content; DROP TABLE IF EXISTS stream_events; DROP TABLE IF EXISTS notes; DROP TABLE IF EXISTS blog_posts; DROP TABLE IF EXISTS projects;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "DROP TABLE IF EXISTS request_throttle; DROP TABLE IF EXISTS contact_submissions; DROP TABLE IF EXISTS newsletter_subscribers; DROP TABLE IF EXISTS site_content; DROP TABLE IF EXISTS stream_events; DROP TABLE IF EXISTS notes; DROP TABLE IF EXISTS blog_posts; DROP TABLE IF EXISTS projects;"
 ```
 
 ### 4) Import local snapshot into remote
 
 ```bash
-npx wrangler d1 execute portfolio-db --remote --file ~/Desktop/local-latest.sql
+pnpm exec wrangler d1 execute portfolio-db --remote --file ~/Desktop/local-latest.sql
 ```
 
 ## Verify after sync
 
 ```bash
-npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS projects FROM projects;"
-npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS blog_posts FROM blog_posts;"
-npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS notes FROM notes;"
-npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS stream_events FROM stream_events;"
-npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS site_content FROM site_content;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS projects FROM projects;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS blog_posts FROM blog_posts;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS notes FROM notes;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS stream_events FROM stream_events;"
+pnpm exec wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS site_content FROM site_content;"
 ```
 
 ## Rollback (if needed)
@@ -79,7 +79,7 @@ npx wrangler d1 execute portfolio-db --remote --command "SELECT COUNT(*) AS site
 Use the backup file created in step 1:
 
 ```bash
-npx wrangler d1 execute portfolio-db --remote --file ~/Desktop/<your-remote-backup-file>.sql
+pnpm exec wrangler d1 execute portfolio-db --remote --file ~/Desktop/<your-remote-backup-file>.sql
 ```
 
 ## Important Notes

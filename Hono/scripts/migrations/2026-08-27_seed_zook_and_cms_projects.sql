@@ -18,8 +18,8 @@
 -- then publish from there. Nothing appears publicly until you do.
 --
 -- Apply:
---   npx wrangler d1 execute portfolio-db --local  --file=scripts/migrations/2026-08-27_seed_zook_and_cms_projects.sql
---   npx wrangler d1 execute portfolio-db --remote --file=scripts/migrations/2026-08-27_seed_zook_and_cms_projects.sql
+--   pnpm exec wrangler d1 execute portfolio-db --local  --file=scripts/migrations/2026-08-27_seed_zook_and_cms_projects.sql
+--   pnpm exec wrangler d1 execute portfolio-db --remote --file=scripts/migrations/2026-08-27_seed_zook_and_cms_projects.sql
 
 INSERT OR REPLACE INTO projects (
   id, title, category, year,

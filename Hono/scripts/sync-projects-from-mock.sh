@@ -112,22 +112,22 @@ cd "$HONO_DIR"
 
 if [[ "$MODE" == "both" || "$MODE" == "local" ]]; then
   echo "Applying local sync to D1 database: $DB_NAME"
-  npx wrangler d1 execute "$DB_NAME" --file="$LOCAL_SQL"
+  pnpm exec wrangler d1 execute "$DB_NAME" --file="$LOCAL_SQL"
   echo "Local sync complete."
 fi
 
 if [[ "$MODE" == "both" || "$MODE" == "remote" ]]; then
   echo "Applying remote sync to D1 database: $DB_NAME"
-  npx wrangler d1 execute "$DB_NAME" --remote --file="$REMOTE_SQL"
+  pnpm exec wrangler d1 execute "$DB_NAME" --remote --file="$REMOTE_SQL"
   echo "Remote sync complete."
 fi
 
 echo "Verifying project counts..."
 if [[ "$MODE" == "both" || "$MODE" == "local" ]]; then
-  npx wrangler d1 execute "$DB_NAME" --command "SELECT COUNT(*) AS projects FROM projects;"
+  pnpm exec wrangler d1 execute "$DB_NAME" --command "SELECT COUNT(*) AS projects FROM projects;"
 fi
 if [[ "$MODE" == "both" || "$MODE" == "remote" ]]; then
-  npx wrangler d1 execute "$DB_NAME" --remote --command "SELECT COUNT(*) AS projects FROM projects;"
+  pnpm exec wrangler d1 execute "$DB_NAME" --remote --command "SELECT COUNT(*) AS projects FROM projects;"
 fi
 
 echo "Done."

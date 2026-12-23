@@ -28,13 +28,13 @@ From:
 Run in API mode:
 
 ```bash
-VITE_CONTENT_SOURCE=api npm run dev
+VITE_CONTENT_SOURCE=api pnpm run dev
 ```
 
 Run in Mock mode:
 
 ```bash
-VITE_CONTENT_SOURCE=mock npm run dev
+VITE_CONTENT_SOURCE=mock pnpm run dev
 ```
 
 ## Build Commands
@@ -42,13 +42,13 @@ VITE_CONTENT_SOURCE=mock npm run dev
 Build in API mode:
 
 ```bash
-VITE_CONTENT_SOURCE=api npm run build
+VITE_CONTENT_SOURCE=api pnpm run build
 ```
 
 Build in Mock mode:
 
 ```bash
-VITE_CONTENT_SOURCE=mock npm run build
+VITE_CONTENT_SOURCE=mock pnpm run build
 ```
 
 ## Behavior Summary

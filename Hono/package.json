@@ -30,11 +30,12 @@
     "deploy": "wrangler deploy",
     "dev": "vite",
     "lint": "eslint .",
-    "preview": "npm run build && vite preview",
+    "preview": "pnpm run build && vite preview",
     "sync:projects-from-mock": "./scripts/sync-projects-from-mock.sh",
     "migrate:assets-to-r2": "./scripts/migrate-assets-to-r2.sh",
     "check:image-urls": "./scripts/check-image-urls.sh",
     "generate:vapid": "node scripts/generate-vapid-keys.mjs"
   },
-  "type": "module"
+  "type": "module",
+  "packageManager": "pnpm@12.4.1"
 }
