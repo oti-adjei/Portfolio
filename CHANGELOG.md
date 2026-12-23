@@ -9,7 +9,7 @@ Entries are ordered newest first.
 
 ### works/alt — bento tiles peek like the phone cards; landing-page covers
 
-Every Selected tile with an image now uses the phone card's treatment: tint, icon and name, and the screenshot rising from the bottom edge. Before, most tiles showed the image full-bleed. The layout is landscape-only (big 7×5, wide 5×3, then four 3×4 tiles), so a screenshot always reads. The first project gets the big tile, so Selected is now ordered Mote, Gally, Filla, Senvon Studio, Nagye Boutique, Zook.
+Every Selected tile with an image now uses the phone card's treatment: tint, icon and name, and the screenshot rising from the bottom edge. Before, most tiles showed the image full-bleed. A landscape-only layout was tried and dropped; the varied shapes from the design canvas (big, tall column, tall, square, narrow, wide strip) are back, and screenshots in tiles three columns wide or less are cropped from the centre. The first project gets the big tile, so Selected is now ordered Mote, Gally, Filla, Senvon Studio, Nagye Boutique, Zook.
 
 Zook, Mote, Gally and PriPri get covers captured from their landing pages (headless Chrome, 1440×900 @1.5x, uploaded to R2). PriPri's old images showed a different app; its gallery is cleared. Mote's tile is tinted to match its site. Script: `Hono/scripts/migrations/2026-12-23_landing_screenshots.sql`, applied to production.
 
